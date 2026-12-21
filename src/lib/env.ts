@@ -7,10 +7,22 @@ const optionalString = z.preprocess(emptyToUndefined, z.string().min(1).optional
 const optionalUrl = z.preprocess(emptyToUndefined, z.url().optional());
 const optionalEmail = z.preprocess(emptyToUndefined, z.email().optional());
 
+function getDefaultSiteUrl(): string {
+  const vercelHost =
+    process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.NEXT_PUBLIC_VERCEL_URL ||
+    process.env.VERCEL_URL;
+  if (vercelHost && vercelHost.trim().length > 0) {
+    return vercelHost.startsWith("http") ? vercelHost : `https://${vercelHost}`;
+  }
+  return "http://localhost:3000";
+}
+
 export const clientEnvSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.preprocess(
     emptyToUndefined,
-    z.url().default("http://localhost:3000"),
+    z.url().default(getDefaultSiteUrl),
   ),
   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: optionalString,
   // Deferred until online payment feature is enabled

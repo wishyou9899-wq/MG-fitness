@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AlertTriangle } from "lucide-react";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { AdminLoginForm } from "@/components/admin/login-form";
 import {
@@ -9,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getLibsqlClient } from "@/db";
 import { getCurrentAdmin } from "@/server/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -18,10 +20,26 @@ export default async function AdminLoginPage({
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
-  const actor = await getCurrentAdmin();
-  if (actor) {
-    redirect("/admin");
+  let dbReady = true;
+  try {
+    await getLibsqlClient().execute("SELECT 1 FROM admins LIMIT 1");
+    const actor = await getCurrentAdmin();
+    if (actor) {
+      redirect("/admin");
+    }
+  } catch (err) {
+    // Allow redirect errors from next/navigation to propagate
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      String((err as { digest?: unknown }).digest).startsWith("NEXT_REDIRECT")
+    ) {
+      throw err;
+    }
+    dbReady = false;
   }
+
   const params = await searchParams;
   const nextPath = params.next || "/admin";
 
@@ -36,6 +54,24 @@ export default async function AdminLoginPage({
             Staff &amp; Management Portal
           </p>
         </div>
+
+        {!dbReady && (
+          <div
+            role="alert"
+            className="rounded-[var(--radius-lg)] border border-warning/60 bg-warning/10 p-4 text-xs text-warning space-y-1.5"
+          >
+            <p className="flex items-center gap-2 font-bold">
+              <AlertTriangle className="h-4 w-4 shrink-0" /> Database Not
+              Connected Yet
+            </p>
+            <p className="text-foreground-secondary">
+              Configure <code>TURSO_DATABASE_URL</code>,{" "}
+              <code>TURSO_AUTH_TOKEN</code>, and <code>AUTH_SECRET</code> in
+              your hosting environment variables (Vercel / Netlify) and
+              redeploy.
+            </p>
+          </div>
+        )}
 
         <Card className="border-border-strong shadow-[0_0_40px_rgba(34,197,94,0.12)]">
           <CardHeader>

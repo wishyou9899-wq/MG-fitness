@@ -13,12 +13,15 @@ Browser (Mobile / Desktop)
    │     └── DPDPA 2023 & Gym Policies (/legal/*)
    │
    ├── Protected Admin Routes (/admin/*)
-   │     └── Content, Members, Memberships, Enquiries, Trials, Settings, Audit Log
+   │     ├── /admin/login — Role-protected sign-in
+   │     ├── /admin/members — Register entries + unique QR pass generator
+   │     ├── /admin/check-in — Camera & scanner QR entry verification
+   │     └── /admin/plans, services, trainers, gallery, testimonials, content, settings
    │
    └── Server Layer & APIs
-         ├── Turso Cloud (libSQL) via Drizzle ORM (Stage 3)
-         ├── Signed Media Uploads via Cloudinary (Stage 7)
-         └── Transactional Email via Resend (Stage 8)
+         ├── Turso Cloud (libSQL) via Drizzle ORM
+         ├── Signed Media Uploads via Cloudinary (optional)
+         └── Transactional Email via Resend (optional)
 ```
 
 > **Note:** Online payment processing (Razorpay) is intentionally deferred per owner request. Memberships can be reserved online and settled directly at the gym reception.
@@ -26,24 +29,38 @@ Browser (Mobile / Desktop)
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript (`strict`)
-- **Styling & UI:** Tailwind CSS v4, Radix Primitives + custom shadcn-style components
-- **Validation:** Zod v4 (`src/lib/env.ts`)
-- **Testing:** Vitest (unit), Playwright (E2E in Stage 11)
+- **Styling & UI:** Tailwind CSS v4 (Green & Black animated theme), Radix Primitives
+- **Database:** Turso Cloud (libSQL) + Drizzle ORM
+- **Validation & QR:** Zod v4, `qrcode`, `jsqr`
+- **Testing:** Vitest (unit + integration)
 - **Package Manager:** `pnpm`
-- **CI:** `.github/workflows/ci.yml` (Gitleaks secret scan, typecheck, lint, unit tests, production build)
+- **CI:** `.github/workflows/ci.yml`
 
-## Hosting Recommendation (Commercial Use)
+---
 
-Because commercial business websites are prohibited on free hobby tiers (e.g., Vercel Hobby), recommended commercial-friendly options are:
+## Deploy to Vercel (Recommended)
 
-1. **Vercel Pro** (~USD \$20/month) — Supports Mumbai (`bom1`) serverless region, environment variables, webhooks, and scheduled cron jobs.
-2. **Railway** (usage-based, ~USD \$5–\$15/month, closest region Singapore) — Supports long-running Node.js Next.js server, env vars, and cron schedules.
+1. Go to https://vercel.com/new and import `wishyou9899-wq/MG-fitness`.
+2. In **Environment Variables**, add:
+   - `TURSO_DATABASE_URL`
+   - `TURSO_AUTH_TOKEN`
+   - `AUTH_SECRET`
+   - `NEXT_PUBLIC_SITE_URL` *(your Vercel URL or custom domain)*
+   - `CRON_SECRET`
+3. Click **Deploy** (Vercel automatically detects Next.js + `pnpm` and builds with `pnpm build`).
+4. Ensure your Turso Cloud database has tables and seed data applied (run `pnpm db:migrate` and `pnpm db:seed` once with your Turso env vars).
 
-## Quick Start
+> **Commercial Use Note:** Vercel Hobby forbids commercial business websites. Use **Vercel Pro** (supports Mumbai `bom1`, env vars, cron) or **Railway** for live commercial operation.
+
+---
+
+## Local Quick Start
 
 ```bash
 pnpm install
 cp .env.example .env.local
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
