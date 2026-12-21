@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local databases & test artifacts
+*.db
+*.db-shm
+*.db-wal
+local.db*
+playwright-report/
+test-results/
+coverage/
+
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

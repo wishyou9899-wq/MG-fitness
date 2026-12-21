@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+/*
+ * MG Fitness GYM Design Tokens — Electric Green & Deep Obsidian Black
+ */
+:root {
+  --bg-canvas: #050806;
+  --bg-surface: #0b110d;
+  --bg-elevated: #121b15;
+  --bg-slate: #18251c;
+
+  --fg-primary: #f2f7f3;
+  --fg-secondary: #cbd9ce;
+  --fg-muted: #8fa394;
+
+  --accent-primary: #22c55e;
+  --accent-primary-hover: #4ade80;
+  --accent-foreground: #041208;
+  --accent-glow: rgba(34, 197, 94, 0.22);
+
+  --border-subtle: #1c2a21;
+  --border-strong: #293e30;
+
+  --status-success: #22c55e;
+  --status-warning: #f59e0b;
+  --status-danger: #ef4444;
+  --status-info: #38bdf8;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-slate-panel: var(--bg-slate);
+
+  --color-foreground: var(--fg-primary);
+  --color-foreground-secondary: var(--fg-secondary);
+  --color-muted-foreground: var(--fg-muted);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-border: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --color-info: var(--status-info);
+
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@keyframes mg-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mg-pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.32);
+  }
+  50% {
+    box-shadow: 0 0 28px 4px rgba(34, 197, 94, 0.18);
+  }
+}
+
+@keyframes mg-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-fade-up {
+  animation: mg-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pulse-glow {
+  animation: mg-pulse-glow 3.2s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: mg-float-slow 5s ease-in-out infinite;
+}
+
+.bg-athletic-grid {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(34, 197, 94, 0.12), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(74, 222, 128, 0.08), transparent 40%),
+    linear-gradient(to right, rgba(34, 197, 94, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 197, 94, 0.05) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .mg-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--fg-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
